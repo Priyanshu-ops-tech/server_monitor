@@ -1,0 +1,30 @@
+2026-08-12 18:21:01,780 | INFO | Backend healthy
+2026-08-12 18:21:06,787 | INFO | Backend healthy
+2026-08-12 18:21:11,794 | INFO | Backend healthy
+2026-08-12 18:21:16,799 | INFO | Backend healthy
+2026-08-12 18:21:21,804 | INFO | Backend healthy
+2026-08-12 18:21:26,840 | WARNING | Request failed | Consecutive failures: 1
+2026-08-12 18:21:31,842 | WARNING | Request failed | Consecutive failures: 2
+2026-08-12 18:45:00,340 | INFO | Backend healthy
+2026-08-12 18:45:05,346 | INFO | Backend healthy
+2026-08-12 18:45:10,349 | INFO | Backend healthy
+2026-08-12 18:45:15,351 | INFO | Backend healthy
+2026-08-12 18:45:20,356 | INFO | Backend healthy
+2026-08-12 18:45:25,358 | WARNING | Request failed | Consecutive failures: 1
+2026-08-12 18:45:30,360 | WARNING | Request failed | Consecutive failures: 2
+2026-08-12 18:45:35,364 | ERROR | Backend DOWN | Consecutive failures: 3
+2026-08-12 18:45:40,367 | ERROR | Backend DOWN | Consecutive failures: 4
+2026-08-12 18:45:45,379 | INFO | Backend healthy
+2026-08-12 18:45:50,385 | INFO | Backend healthy
+2026-08-12 18:56:21,283 | INFO | Backend healthy | Response: 0.008s | CPU: 0.7% | RAM: 4.6% | Disk: 0.3%
+2026-08-12 18:56:27,293 | INFO | Backend healthy | Response: 0.005s | CPU: 0.6% | RAM: 4.6% | Disk: 0.3%
+2026-08-12 18:56:33,299 | INFO | Backend healthy | Response: 0.004s | CPU: 0.7% | RAM: 4.6% | Disk: 0.3%
+2026-08-12 18:56:39,305 | INFO | Backend healthy | Response: 0.005s | CPU: 0.6% | RAM: 4.6% | Disk: 0.3%
+2026-08-12 18:56:44,306 | WARNING | Request failed | Consecutive failures: 1
+2026-08-12 18:56:50,319 | INFO | Backend healthy | Response: 0.012s | CPU: 1.1% | RAM: 4.6% | Disk: 0.3%
+2026-08-12 18:56:56,327 | INFO | Backend healthy | Response: 0.006s | CPU: 0.6% | RAM: 4.2% | Disk: 0.3%
+2026-08-12 18:57:01,331 | WARNING | Request failed | Consecutive failures: 1
+2026-08-12 18:57:06,334 | WARNING | Request failed | Consecutive failures: 2
+2026-08-12 18:57:11,338 | ERROR | Backend DOWN | Consecutive failures: 3
+2026-08-12 18:57:17,356 | INFO | Backend healthy | Response: 0.016s | CPU: 0.8% | RAM: 4.6% | Disk: 0.3%
+2026-08-12 18:57:23,363 | INFO | Backend healthy | Response: 0.005s | CPU: 0.7% | RAM: 4.6% | Disk: 0.3%
