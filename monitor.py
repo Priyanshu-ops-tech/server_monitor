@@ -36,27 +36,49 @@ consecutive_failures = 0
 # Monitoring loop
 # -----------------------------
 
+def check_backend():
+    start = time.perf_counter()
+
+    response = requests.get(URL, timeout=3)
+
+    end = time.perf_counter()
+
+    response_time = end - start
+
+    return response.status_code, response_time
+
+def get_system_metrics():
+    cpu = psutil.cpu_percent(interval=1)
+    ram = psutil.virtual_memory().percent
+    disk = psutil.disk_usage("/").percent
+
+    return cpu, ram, disk
+
+def log_event(message, level="info"):
+    if level == "info":
+        logging.info(message)
+
+    elif level == "warning":
+        logging.warning(message)
+
+    elif level == "error":
+        logging.error(message)
+
+"""def log_event(message, level):
+    logging.log(level, message)"""
+
 while True:
 
     try:
         # Measure HTTP response time
-        start = time.perf_counter()
-
-        response = requests.get(URL, timeout=3)
-
-        end = time.perf_counter()
-
-        response_time = end - start
+        status_code, response_time = check_backend()
 
 
         # Get system metrics
-        cpu = psutil.cpu_percent(interval=1)
-        ram = psutil.virtual_memory().percent
-        disk = psutil.disk_usage("/").percent
-
+        cpu, ram, disk = get_system_metrics()
 
         # Backend is healthy
-        if response.status_code == 200:
+        if status_code == 200:
 
             consecutive_failures = 0
 
@@ -69,8 +91,8 @@ while True:
             )
 
             print(f"🟢 {message}")
-            logging.info(message)
-
+            #logging.info(message)
+            log_event(message,logging.info)
 
         # Backend responded but returned an error
         else:
@@ -86,8 +108,8 @@ while True:
             )
 
             print(f"🟡 {message}")
-            logging.warning(message)
-
+            #logging.warning(message)
+            log_event(message,logging.WARNING)
 
     # Request couldn't be completed
     except requests.exceptions.RequestException:
@@ -103,7 +125,8 @@ while True:
             )
 
             print(f"🔴 {message}")
-            logging.error(message)
+            #logging.error(message)
+            log_event(message,logging.ERROR)
 
         # Temporary failure
         else:
@@ -114,7 +137,8 @@ while True:
             )
 
             print(f"🟡 {message}")
-            logging.warning(message)
+            #logging.warning(message)
+            log_event(message,logging.WARNING)
 
 
     # Wait before the next health check
