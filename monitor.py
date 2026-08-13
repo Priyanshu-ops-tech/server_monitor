@@ -30,7 +30,7 @@ logging.basicConfig(
 # -----------------------------
 
 consecutive_failures = 0
-
+uptime_start = None
 
 # -----------------------------
 # Monitoring loop
@@ -67,6 +67,13 @@ def log_event(message, level="info"):
 """def log_event(message, level):
     logging.log(level, message)"""
 
+def format_uptime(seconds):
+    hours = int(seconds // 3600)
+    minutes = int((seconds % 3600) // 60)
+    seconds = int(seconds % 60)
+
+    return f"{hours}h {minutes}m {seconds}s"
+
 while True:
 
     try:
@@ -82,9 +89,16 @@ while True:
 
             consecutive_failures = 0
 
+            if uptime_start is None:
+               uptime_start = time.time()
+
+            uptime = time.time() - uptime_start
+            uptime = time.time() - uptime_start
+            formatted_uptime = format_uptime(uptime)
             message = (
                 f"Backend healthy | "
                 f"Response: {response_time:.3f}s | "
+                f"Uptime: {formatted_uptime} |"
                 f"CPU: {cpu}% | "
                 f"RAM: {ram}% | "
                 f"Disk: {disk}%"
@@ -118,7 +132,7 @@ while True:
 
         # Backend considered DOWN after threshold
         if consecutive_failures >= FAILURE_THRESHOLD:
-
+            uptime_start = None
             message = (
                 f"Backend DOWN | "
                 f"Consecutive failures: {consecutive_failures}"
