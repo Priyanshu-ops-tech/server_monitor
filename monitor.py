@@ -8,7 +8,7 @@ import psutil
 # Configuration
 # -----------------------------
 
-URL = "http://127.0.0.1:8000/health"
+URL = URL = "http://backend:8000/health"
 
 FAILURE_THRESHOLD = 3
 CHECK_INTERVAL = 5
