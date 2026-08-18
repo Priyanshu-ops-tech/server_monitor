@@ -1,3 +1,4 @@
+from database import init_db, save_metric
 import time
 import logging
 import requests
@@ -35,6 +36,7 @@ uptime_start = None
 # -----------------------------
 # Monitoring loop
 # -----------------------------
+
 
 def check_backend():
     start = time.perf_counter()
@@ -74,47 +76,66 @@ def format_uptime(seconds):
 
     return f"{hours}h {minutes}m {seconds}s"
 
+init_db()
+
 while True:
 
+    # Default values for every monitoring cycle
+    status = "UNKNOWN"
+    status_code = None
+    response_time = None
+    uptime = None
+    cpu = None
+    ram = None
+    disk = None
+
     try:
-        # Measure HTTP response time
+        # -----------------------------
+        # Check backend
+        # -----------------------------
         status_code, response_time = check_backend()
 
-
+        # -----------------------------
         # Get system metrics
+        # -----------------------------
         cpu, ram, disk = get_system_metrics()
 
+        # -----------------------------
         # Backend is healthy
+        # -----------------------------
         if status_code == 200:
 
+            status = "UP"
             consecutive_failures = 0
 
             if uptime_start is None:
-               uptime_start = time.time()
+                uptime_start = time.time()
 
             uptime = time.time() - uptime_start
-            uptime = time.time() - uptime_start
             formatted_uptime = format_uptime(uptime)
+
             message = (
                 f"Backend healthy | "
                 f"Response: {response_time:.3f}s | "
-                f"Uptime: {formatted_uptime} |"
+                f"Uptime: {formatted_uptime} | "
                 f"CPU: {cpu}% | "
                 f"RAM: {ram}% | "
                 f"Disk: {disk}%"
             )
 
             print(f"🟢 {message}")
-            #logging.info(message)
-            log_event(message,logging.info)
+            log_event(message, "info")
 
-        # Backend responded but returned an error
+        # -----------------------------
+        # Backend responded with error
+        # -----------------------------
         else:
 
+            status = "DEGRADED"
             consecutive_failures += 1
 
             message = (
-                f"Backend returned {response.status_code} | "
+                f"Backend returned {status_code} | "
                 f"Failures: {consecutive_failures} | "
                 f"CPU: {cpu}% | "
                 f"RAM: {ram}% | "
@@ -122,28 +143,33 @@ while True:
             )
 
             print(f"🟡 {message}")
-            #logging.warning(message)
-            log_event(message,logging.WARNING)
+            log_event(message, "warning")
 
-    # Request couldn't be completed
+    # -----------------------------
+    # Request failed completely
+    # -----------------------------
     except requests.exceptions.RequestException:
 
         consecutive_failures += 1
 
-        # Backend considered DOWN after threshold
+        # Backend considered DOWN
         if consecutive_failures >= FAILURE_THRESHOLD:
+
+            status = "DOWN"
             uptime_start = None
+
             message = (
                 f"Backend DOWN | "
                 f"Consecutive failures: {consecutive_failures}"
             )
 
             print(f"🔴 {message}")
-            #logging.error(message)
-            log_event(message,logging.ERROR)
+            log_event(message, "error")
 
         # Temporary failure
         else:
+
+            status = "DEGRADED"
 
             message = (
                 f"Request failed | "
@@ -151,9 +177,21 @@ while True:
             )
 
             print(f"🟡 {message}")
-            #logging.warning(message)
-            log_event(message,logging.WARNING)
+            log_event(message, "warning")
 
+    # -----------------------------
+    # Save monitoring data
+    # -----------------------------
+    save_metric(
+        status,
+        response_time,
+        uptime,
+        cpu,
+        ram,
+        disk
+    )
 
-    # Wait before the next health check
+    # -----------------------------
+    # Wait before next check
+    # -----------------------------
     time.sleep(CHECK_INTERVAL)

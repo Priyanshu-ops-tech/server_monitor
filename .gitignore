@@ -1,5 +1,8 @@
-venv/
+monitor.log
+monitor.db
+data/
 __pycache__/
 *.pyc
+venv/
 *.log
 .env
